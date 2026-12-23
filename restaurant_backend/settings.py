@@ -185,6 +185,7 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 _default_cors_origins = [
     "https://restaurant-frontend-mu-eight.vercel.app",
+    "https://book-my-order-4vn6.vercel.app",
 ]
 if DEBUG:
     _default_cors_origins.extend([
@@ -222,6 +223,7 @@ CORS_ALLOW_METHODS = [
 
 _default_csrf_origins = [
     "https://restaurant-frontend-mu-eight.vercel.app",
+    "https://book-my-order-4vn6.vercel.app",
     "https://restaurant-backend-26lz.onrender.com",
 ]
 _extra_csrf = [
