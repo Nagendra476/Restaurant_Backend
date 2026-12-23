@@ -12,14 +12,22 @@ from dotenv import load_dotenv
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / '.env')
 
-SECRET_KEY = os.environ.get(
-    'SECRET_KEY',
-    'django-insecure-r0i)3$b&_pun5h$obu8k_xw7a8ve#osvq5qby=ry-rx&w%270q'
-)
-
 DEBUG = os.environ.get('DEBUG', 'False').lower() in ('true', '1', 'yes')
 
-ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', '*').split(',')
+SECRET_KEY = os.environ.get('SECRET_KEY', '').strip()
+if not SECRET_KEY:
+    if DEBUG:
+        SECRET_KEY = 'django-insecure-local-dev-only-change-in-production'
+    else:
+        raise ImproperlyConfigured(
+            "SECRET_KEY environment variable is required when DEBUG=False."
+        )
+
+_raw_hosts = os.environ.get(
+    'ALLOWED_HOSTS',
+    'restaurant-backend-26lz.onrender.com,.onrender.com,localhost,127.0.0.1'
+)
+ALLOWED_HOSTS = [h.strip() for h in _raw_hosts.split(',') if h.strip()]
 
 
 # ========================
@@ -172,16 +180,26 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 
 # ========================
-# ✅ CORS FIX (IMPORTANT)
+# ✅ CORS & CSRF CONFIGURATION
 # ========================
 
-# Allow your frontend (Vercel)
-CORS_ALLOWED_ORIGINS = [
-    "https://food-delivery-mbcx.vercel.app",
+_default_cors_origins = [
+    "https://restaurant-frontend-mu-eight.vercel.app",
 ]
+if DEBUG:
+    _default_cors_origins.extend([
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    ])
 
-# (optional) allow all (keep for testing)
-CORS_ALLOW_ALL_ORIGINS = True
+_extra_cors = [
+    origin.strip().rstrip("/")
+    for origin in os.environ.get("CORS_ALLOWED_ORIGINS", "").split(",")
+    if origin.strip()
+]
+CORS_ALLOWED_ORIGINS = list(dict.fromkeys(_default_cors_origins + _extra_cors))
+
+CORS_ALLOW_ALL_ORIGINS = False
 
 # Allow credentials (for login/auth)
 CORS_ALLOW_CREDENTIALS = True
@@ -202,10 +220,16 @@ CORS_ALLOW_METHODS = [
     'OPTIONS',
 ]
 
-# CSRF fix for production (Render + Vercel)
-CSRF_TRUSTED_ORIGINS = [
-    "https://food-delivery-mbcx.vercel.app",
+_default_csrf_origins = [
+    "https://restaurant-frontend-mu-eight.vercel.app",
+    "https://restaurant-backend-26lz.onrender.com",
 ]
+_extra_csrf = [
+    origin.strip().rstrip("/")
+    for origin in os.environ.get("CSRF_TRUSTED_ORIGINS", "").split(",")
+    if origin.strip()
+]
+CSRF_TRUSTED_ORIGINS = list(dict.fromkeys(_default_csrf_origins + _extra_csrf))
 
 
 # ========================
